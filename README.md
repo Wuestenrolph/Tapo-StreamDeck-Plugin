@@ -12,6 +12,7 @@ Steuert TP-Link Tapo Geräte **lokal** (ohne Cloud) vom Elgato Stream Deck aus.
 | **Helligkeit** | Auf Wert setzen, heller, dunkler. Auf dem Stream Deck + per Drehregler (Drücken = ein/aus). | Lampen, LED-Strips, Dimmer (S500D) |
 | **Farbe / Weißton** | Farbe per Farbwähler oder Weißton 2500–6500 K, optional mit Helligkeit. | Farblampen (L530/L535/L630), LED-Strips |
 | **Status / Messwert** | Live-Anzeige: Watt (P110/P115), Temperatur/Luftfeuchte (T310/T315), Ist/Soll-Temperatur (KE100), Tür offen/zu (T110), Bewegung (T100) oder Ein/Aus. | Energiemess-Steckdosen, Hub-Sensoren (über H100/H200) |
+| **Klingel / Alarm** | Lässt den Hub klingeln: 20 Töne (u. a. 10 Türklingeln), Lautstärke, Dauer (einmal bis Dauerton). Erneut drücken stoppt; die Taste wird rot, solange es klingelt. | Hubs (H100, H200 …) |
 
 Alle Tasten werden regelmäßig abgefragt (einstellbar 5–60 s), damit Änderungen aus der Tapo-App oder durch Zeitpläne sichtbar werden.
 

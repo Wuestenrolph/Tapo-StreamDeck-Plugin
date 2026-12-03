@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="de">
+	<head>
+		<meta charset="utf-8" />
+		<title>Klingel / Alarm</title>
+		<script src="https://sdpi-components.dev/releases/v4/sdpi-components.js"></script>
+	</head>
+	<body>
+		<div id="tapo-account"></div>
+		<div id="tapo-device"></div>
+		<sdpi-item label="Klingelton"><sdpi-select setting="ringtone" default="Doorbell Ring 1"><option value="">Standard des Hubs</option><option value="Doorbell Ring 1">Türklingel 1</option><option value="Doorbell Ring 2">Türklingel 2</option><option value="Doorbell Ring 3">Türklingel 3</option><option value="Doorbell Ring 4">Türklingel 4</option><option value="Doorbell Ring 5">Türklingel 5</option><option value="Doorbell Ring 6">Türklingel 6</option><option value="Doorbell Ring 7">Türklingel 7</option><option value="Doorbell Ring 8">Türklingel 8</option><option value="Doorbell Ring 9">Türklingel 9</option><option value="Doorbell Ring 10">Türklingel 10</option><option value="Alarm 1">Alarm 1</option><option value="Alarm 2">Alarm 2</option><option value="Alarm 3">Alarm 3</option><option value="Alarm 4">Alarm 4</option><option value="Alarm 5">Alarm 5</option><option value="Phone Ring">Telefon</option><option value="Dripping Tap">Tropfender Hahn</option><option value="Connection 1">Signal 1</option><option value="Connection 2">Signal 2</option></sdpi-select></sdpi-item>
+		<sdpi-item label="Lautstärke">
+			<sdpi-select setting="volume" default="">
+				<option value="">Standard des Hubs</option><option value="low">Leise</option><option value="normal">Normal</option><option value="high">Laut</option>
+			</sdpi-select>
+		</sdpi-item>
+		<sdpi-item label="Dauer">
+			<sdpi-select setting="duration" default="5">
+				<option value="0">Einmal abspielen</option><option value="5">5 Sekunden</option><option value="10">10 Sekunden</option><option value="30">30 Sekunden</option><option value="60">1 Minute</option><option value="-1">Bis zum Stoppen</option>
+			</sdpi-select>
+		</sdpi-item>
+		<sdpi-item label="Taste">
+			<sdpi-radio setting="press" default="toggle" columns="1">
+				<option value="toggle">Klingeln / Stoppen</option>
+				<option value="play">Nur klingeln</option>
+				<option value="stop">Nur stoppen</option>
+			</sdpi-radio>
+		</sdpi-item>
+		<p class="tapo-note">Als Gerät den Hub wählen (H100, H200 …). „Dose / Sensor“ bleibt auf „Hauptgerät“.</p>
+		<script src="common.js"></script>
+	</body>
+</html>

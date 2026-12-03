@@ -211,6 +211,12 @@ export class MockTapoDevice {
 			case "set_device_info":
 				Object.assign(this.state, request.params);
 				return { error_code: 0 };
+			case "play_alarm":
+				this.state.in_alarm = true;
+				return { error_code: 0 };
+			case "stop_alarm":
+				this.state.in_alarm = false;
+				return { error_code: 0 };
 			case "get_current_power":
 				return { error_code: 0, result: { current_power: 42 } };
 			case "get_child_device_list":

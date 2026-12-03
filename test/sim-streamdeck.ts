@@ -12,6 +12,7 @@ const log: any[] = [];
 const ctx = "CTX1";
 const UUID = "com.tapo-control.streamdeck";
 const settings = { host, mode: "toggle" };
+const alarmSettings = { host, ringtone: "Doorbell Ring 2", volume: "high", duration: "-1" };
 
 wss.on("connection", (ws) => {
 	const send = (o: unknown) => ws.send(JSON.stringify(o));
@@ -22,14 +23,16 @@ wss.on("connection", (ws) => {
 			setTimeout(() => {
 				send({ event: "willAppear", action: `${UUID}.power`, context: ctx, device: "dev1", payload: { controller: "Keypad", coordinates: { column: 0, row: 0 }, isInMultiAction: false, settings } });
 				send({ event: "willAppear", action: `${UUID}.status`, context: "CTX2", device: "dev1", payload: { controller: "Keypad", coordinates: { column: 1, row: 0 }, isInMultiAction: false, settings: { host } } });
+				send({ event: "willAppear", action: `${UUID}.alarm`, context: "CTX3", device: "dev1", payload: { controller: "Keypad", coordinates: { column: 2, row: 0 }, isInMultiAction: false, settings: alarmSettings } });
 			}, 300);
+			setTimeout(() => send({ event: "keyDown", action: `${UUID}.alarm`, context: "CTX3", device: "dev1", payload: { coordinates: { column: 2, row: 0 }, isInMultiAction: false, settings: alarmSettings } }), 1800);
 			setTimeout(() => send({ event: "keyDown", action: `${UUID}.power`, context: ctx, device: "dev1", payload: { coordinates: { column: 0, row: 0 }, isInMultiAction: false, settings } }), 1500);
 			setTimeout(() => send({ event: "propertyInspectorDidAppear", action: `${UUID}.power`, context: ctx, device: "dev1" }), 2000);
 			setTimeout(() => send({ event: "sendToPlugin", action: `${UUID}.power`, context: ctx, payload: { event: "getChildren" } }), 2200);
 			setTimeout(() => send({ event: "sendToPlugin", action: `${UUID}.power`, context: ctx, payload: { event: "test" } }), 2600);
 		}
 		if (m.event === "getGlobalSettings") send({ event: "didReceiveGlobalSettings", id: m.id, payload: { settings: { username: "u@x.de", password: "pw" } } });
-		if (m.event === "getSettings") send({ event: "didReceiveSettings", id: m.id, action: `${UUID}.power`, context: m.context, device: "dev1", payload: { controller: "Keypad", coordinates: { column: 0, row: 0 }, isInMultiAction: false, settings: m.context === ctx ? settings : { host } } });
+		if (m.event === "getSettings") send({ event: "didReceiveSettings", id: m.id, action: `${UUID}.power`, context: m.context, device: "dev1", payload: { controller: "Keypad", coordinates: { column: 0, row: 0 }, isInMultiAction: false, settings: m.context === ctx ? settings : m.context === "CTX3" ? alarmSettings : { host } } });
 	});
 });
 
@@ -48,7 +51,7 @@ setTimeout(async () => {
 		else if (m.event === "logMessage") console.log("log", m.payload.message);
 		else if (!["registerPlugin"].includes(m.event)) console.log(m.event);
 	}
-	console.log("device on:", mock.state.device_on, "requests:", mock.requests.map((r) => r.method).join(","));
+	console.log("in_alarm:", mock.state.in_alarm, JSON.stringify(mock.requests.find((r) => r.method === "play_alarm")?.params), "device on:", mock.state.device_on, "requests:", mock.requests.map((r) => r.method).join(","));
 	await mock.stop();
 	wss.close();
 	process.exit(0);

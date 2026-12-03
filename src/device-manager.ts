@@ -34,6 +34,8 @@ export type DeviceState = {
 	open?: boolean;
 	detected?: boolean;
 	lowBattery?: boolean;
+	/** Hub siren/chime is currently ringing. */
+	alarm?: boolean;
 };
 
 export const resolveHost = (s: DeviceSettings): string | undefined => (s.manualHost?.trim() || s.host?.trim()) || undefined;
@@ -67,6 +69,7 @@ function toState(info: DeviceInfo | ChildInfo): DeviceState {
 		open: typeof info.open === "boolean" ? info.open : undefined,
 		detected: typeof info.detected === "boolean" ? info.detected : undefined,
 		lowBattery: info.at_low_battery === true,
+		alarm: typeof info.in_alarm === "boolean" ? info.in_alarm : undefined,
 	};
 }
 
@@ -121,6 +124,13 @@ class DeviceManager {
 		const state = toState(info);
 		if (opts.power) state.power = await device.getCurrentPower().catch(() => undefined);
 		return state;
+	}
+
+	/** Sends a raw request to the main device (not a child), e.g. play_alarm on a hub. */
+	async call(settings: DeviceSettings, method: string, params?: unknown): Promise<void> {
+		const host = resolveHost(settings);
+		if (!host) throw new Error("Kein Gerät gewählt");
+		await this.device(host).request(method, params);
 	}
 
 	async set(settings: DeviceSettings, params: Record<string, unknown>): Promise<void> {
