@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="de">
+	<head>
+		<meta charset="utf-8" />
+		<title>Farbe / Weißton</title>
+		<script src="https://sdpi-components.dev/releases/v4/sdpi-components.js"></script>
+	</head>
+	<body>
+		<div id="tapo-account"></div>
+		<div id="tapo-device"></div>
+		<sdpi-item label="Modus">
+			<sdpi-radio setting="colorMode" default="color">
+				<option value="color">Farbe</option>
+				<option value="white">Weißton</option>
+			</sdpi-radio>
+		</sdpi-item>
+		<sdpi-item label="Farbe"><sdpi-color setting="color" default="#ff8800"></sdpi-color></sdpi-item>
+		<sdpi-item label="Weißton (K)"><sdpi-range setting="kelvin" min="2500" max="6500" step="100" default="4000" showlabels></sdpi-range></sdpi-item>
+		<sdpi-item label="Helligkeit"><sdpi-range setting="brightness" min="0" max="100" step="1" default="0" showlabels></sdpi-range></sdpi-item>
+		<p class="tapo-note">Helligkeit 0 = unverändert lassen. Weißton funktioniert auch mit L530/L535/L630 und den meisten LED-Strips.</p>
+		<script src="common.js"></script>
+	</body>
+</html>

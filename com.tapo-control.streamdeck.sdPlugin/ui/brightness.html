@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="de">
+	<head>
+		<meta charset="utf-8" />
+		<title>Helligkeit</title>
+		<script src="https://sdpi-components.dev/releases/v4/sdpi-components.js"></script>
+	</head>
+	<body>
+		<div id="tapo-account"></div>
+		<div id="tapo-device"></div>
+		<sdpi-item label="Taste">
+			<sdpi-radio setting="mode" default="set" columns="1">
+				<option value="set">Auf Wert setzen</option>
+				<option value="up">Heller</option>
+				<option value="down">Dunkler</option>
+			</sdpi-radio>
+		</sdpi-item>
+		<sdpi-item label="Wert"><sdpi-range setting="value" min="1" max="100" step="1" default="50" showlabels></sdpi-range></sdpi-item>
+		<sdpi-item label="Schrittweite"><sdpi-range setting="step" min="1" max="25" step="1" default="10" showlabels></sdpi-range></sdpi-item>
+		<p class="tapo-note">Auf dem Stream Deck + regelt der Drehregler die Helligkeit (Schrittweite pro Raste), Drücken schaltet ein/aus.</p>
+		<script src="common.js"></script>
+	</body>
+</html>

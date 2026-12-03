@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="de">
+	<head>
+		<meta charset="utf-8" />
+		<title>Status / Messwert</title>
+		<script src="https://sdpi-components.dev/releases/v4/sdpi-components.js"></script>
+	</head>
+	<body>
+		<div id="tapo-account"></div>
+		<div id="tapo-device"></div>
+		<sdpi-item label="Anzeige">
+			<sdpi-select setting="show" default="auto">
+				<option value="auto">Automatisch</option>
+				<option value="power">Stromverbrauch (W)</option>
+				<option value="temperature">Temperatur</option>
+				<option value="humidity">Luftfeuchte</option>
+				<option value="state">Ein/Aus-Zustand</option>
+			</sdpi-select>
+		</sdpi-item>
+		<sdpi-item label="Tastendruck">
+			<sdpi-radio setting="press" default="refresh">
+				<option value="refresh">Aktualisieren</option>
+				<option value="toggle">Ein/Aus</option>
+			</sdpi-radio>
+		</sdpi-item>
+		<p class="tapo-note">Für Hub-Sensoren (T310/T315/T110/T100) und Thermostate (KE100) oben den Hub als Gerät und den Sensor unter „Dose / Sensor“ wählen.</p>
+		<script src="common.js"></script>
+	</body>
+</html>

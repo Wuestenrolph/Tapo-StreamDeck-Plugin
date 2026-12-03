@@ -1,0 +1,109 @@
+{
+	"$schema": "https://schemas.elgato.com/streamdeck/plugins/manifest.json",
+	"Name": "Tapo Control",
+	"Version": "0.1.0.0",
+	"Author": "Julian",
+	"Description": "Steuert TP-Link Tapo Geräte lokal im Netzwerk: Steckdosen, Lampen, LED-Strips, Schalter, Mehrfachsteckdosen und Hub-Sensoren. Unterstützt die neue TPAP-Anmeldung und KLAP.",
+	"Category": "Tapo Control",
+	"CategoryIcon": "imgs/plugin/category",
+	"Icon": "imgs/plugin/marketplace",
+	"CodePath": "bin/plugin.js",
+	"SDKVersion": 3,
+	"Software": {
+		"MinimumVersion": "7.1"
+	},
+	"OS": [
+		{
+			"Platform": "mac",
+			"MinimumVersion": "12"
+		},
+		{
+			"Platform": "windows",
+			"MinimumVersion": "10"
+		}
+	],
+	"Nodejs": {
+		"Version": "24",
+		"Debug": "enabled"
+	},
+	"UUID": "com.tapo-control.streamdeck",
+	"Actions": [
+		{
+			"Name": "Ein / Aus",
+			"UUID": "com.tapo-control.streamdeck.power",
+			"Icon": "imgs/actions/power",
+			"Tooltip": "Schaltet ein Tapo-Gerät oder eine einzelne Dose ein, aus oder um. Zeigt den aktuellen Zustand.",
+			"PropertyInspectorPath": "ui/power.html",
+			"Controllers": [
+				"Keypad"
+			],
+			"States": [
+				{
+					"Image": "imgs/actions/power-key",
+					"TitleAlignment": "top",
+					"ShowTitle": true
+				}
+			]
+		},
+		{
+			"Name": "Helligkeit",
+			"UUID": "com.tapo-control.streamdeck.brightness",
+			"Icon": "imgs/actions/brightness",
+			"Tooltip": "Setzt oder ändert die Helligkeit von Lampen, LED-Strips und Dimmern. Auf dem Stream Deck + per Drehregler.",
+			"PropertyInspectorPath": "ui/brightness.html",
+			"Controllers": [
+				"Keypad",
+				"Encoder"
+			],
+			"Encoder": {
+				"layout": "$B1",
+				"TriggerDescription": {
+					"Rotate": "Helligkeit",
+					"Push": "Ein/Aus",
+					"Touch": "Ein/Aus"
+				}
+			},
+			"States": [
+				{
+					"Image": "imgs/actions/brightness-key",
+					"TitleAlignment": "top",
+					"ShowTitle": true
+				}
+			]
+		},
+		{
+			"Name": "Farbe / Weißton",
+			"UUID": "com.tapo-control.streamdeck.color",
+			"Icon": "imgs/actions/color",
+			"Tooltip": "Setzt eine Farbe oder einen Weißton (Kelvin) auf Farblampen und LED-Strips.",
+			"PropertyInspectorPath": "ui/color.html",
+			"Controllers": [
+				"Keypad"
+			],
+			"States": [
+				{
+					"Image": "imgs/actions/color-key",
+					"TitleAlignment": "top",
+					"ShowTitle": true
+				}
+			]
+		},
+		{
+			"Name": "Status / Messwert",
+			"UUID": "com.tapo-control.streamdeck.status",
+			"Icon": "imgs/actions/status",
+			"Tooltip": "Zeigt Live-Werte: Stromverbrauch (P110/P115), Temperatur und Luftfeuchte (T310/T315, KE100), Tür- und Bewegungssensoren.",
+			"PropertyInspectorPath": "ui/status.html",
+			"Controllers": [
+				"Keypad"
+			],
+			"States": [
+				{
+					"Image": "imgs/actions/status-key",
+					"TitleAlignment": "top",
+					"ShowTitle": true
+				}
+			]
+		}
+	]
+}
