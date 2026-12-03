@@ -13,6 +13,13 @@ import { TapoError } from "../tapo/errors";
 
 export type BaseSettings = DeviceSettings & JsonObject;
 
+/** The second device some actions switch (e.g. the lamp a doorbell or recording signal turns red). */
+export const targetOf = (s: JsonObject): DeviceSettings => ({
+	host: typeof s.targetHost === "string" ? s.targetHost : undefined,
+	manualHost: typeof s.targetManualHost === "string" ? s.targetManualHost : undefined,
+	childId: typeof s.targetChildId === "string" && s.targetChildId ? s.targetChildId : undefined,
+});
+
 /** Short text for the key when something goes wrong; details go to the log. */
 export function shortError(error: unknown): string {
 	if (error instanceof TapoError) {
@@ -88,6 +95,9 @@ export abstract class TapoAction<S extends BaseSettings> extends SingletonAction
 		await this.refresh(ev.action, ev.payload.settings);
 		// The chosen device may have changed: offer its sockets/sensors.
 		await streamDeck.ui.sendToPropertyInspector({ event: "getChildren", items: await devices.childItems(ev.payload.settings) });
+		if (ev.payload.settings.targetHost || ev.payload.settings.targetManualHost) {
+			await streamDeck.ui.sendToPropertyInspector({ event: "getTargetChildren", items: await devices.childItems(targetOf(ev.payload.settings)) });
+		}
 	}
 
 	override async onSendToPlugin(ev: SendToPluginEvent<JsonValue, S>): Promise<void> {
@@ -111,6 +121,9 @@ export abstract class TapoAction<S extends BaseSettings> extends SingletonAction
 			}
 			case "getChildren":
 				await streamDeck.ui.sendToPropertyInspector({ event: "getChildren", items: await devices.childItems(settings) });
+				break;
+			case "getTargetChildren":
+				await streamDeck.ui.sendToPropertyInspector({ event: "getTargetChildren", items: await devices.childItems(targetOf(settings)) });
 				break;
 			case "test": {
 				try {

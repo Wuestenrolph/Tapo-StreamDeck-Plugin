@@ -1,7 +1,7 @@
 {
 	"$schema": "https://schemas.elgato.com/streamdeck/plugins/manifest.json",
 	"Name": "Tapo Control",
-	"Version": "0.2.0.0",
+	"Version": "0.3.0.0",
 	"Author": "Julian",
 	"Description": "Steuert TP-Link Tapo Geräte lokal im Netzwerk: Steckdosen, Lampen, LED-Strips, Schalter, Mehrfachsteckdosen und Hub-Sensoren und die Hub-Klingel. Unterstützt die neue TPAP-Anmeldung und KLAP.",
 	"Category": "Tapo Control",
@@ -117,6 +117,23 @@
 			"States": [
 				{
 					"Image": "imgs/actions/alarm-key",
+					"TitleAlignment": "top",
+					"ShowTitle": true
+				}
+			]
+		},
+		{
+			"Name": "Klingelknopf / Sensor-Signal",
+			"UUID": "com.tapo-control.streamdeck.doorbell",
+			"Icon": "imgs/actions/doorbell",
+			"Tooltip": "Lässt die Taste blinken, wenn ein Tapo-Knopf (S200B/S200D) gedrückt wird oder ein Sensor auslöst. Optional leuchtet eine Lampe rot.",
+			"PropertyInspectorPath": "ui/doorbell.html",
+			"Controllers": [
+				"Keypad"
+			],
+			"States": [
+				{
+					"Image": "imgs/actions/doorbell-key",
 					"TitleAlignment": "top",
 					"ShowTitle": true
 				}

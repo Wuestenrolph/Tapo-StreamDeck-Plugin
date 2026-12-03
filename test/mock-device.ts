@@ -227,6 +227,10 @@ export class MockTapoDevice {
 				if (!child) return { error_code: -1008 };
 				const inner = p.requestData.params.requests[0];
 				if (inner.method === "set_device_info") Object.assign(child, inner.params);
+				if (inner.method === "get_trigger_logs") {
+					const logs = ((child.logs as unknown[]) ?? []).slice().reverse();
+					return { error_code: 0, result: { responseData: { result: { responses: [{ method: inner.method, error_code: 0, result: { start_id: 0, sum: logs.length, logs } }] } } } };
+				}
 				return { error_code: 0, result: { responseData: { result: { responses: [{ method: inner.method, error_code: 0, result: {} }] } } } };
 			}
 			default:

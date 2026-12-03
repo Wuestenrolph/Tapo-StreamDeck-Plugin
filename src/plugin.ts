@@ -1,6 +1,7 @@
 import streamDeck from "@elgato/streamdeck";
 
 import { AlarmAction } from "./actions/alarm";
+import { DoorbellAction } from "./actions/doorbell";
 import { BrightnessAction } from "./actions/brightness";
 import { ColorAction } from "./actions/color";
 import { PowerAction } from "./actions/power";
@@ -9,7 +10,7 @@ import { devices } from "./device-manager";
 
 streamDeck.logger.setLevel("info");
 
-const actions = [new PowerAction(), new BrightnessAction(), new ColorAction(), new StatusAction(), new AlarmAction()];
+const actions = [new PowerAction(), new BrightnessAction(), new ColorAction(), new StatusAction(), new AlarmAction(), new DoorbellAction()];
 for (const a of actions) streamDeck.actions.registerAction(a);
 
 await streamDeck.connect();
