@@ -96,6 +96,11 @@ class DeviceManager {
 		return Math.max(2, Number.isFinite(seconds) ? seconds : 10) * 1000;
 	}
 
+	get webhookPort(): number {
+		const port = Number(this.settings.webhookPort ?? 8787);
+		return Number.isInteger(port) && port > 0 && port < 65536 ? port : 8787;
+	}
+
 	get hasCredentials(): boolean {
 		return !!this.settings.username && !!this.settings.password;
 	}

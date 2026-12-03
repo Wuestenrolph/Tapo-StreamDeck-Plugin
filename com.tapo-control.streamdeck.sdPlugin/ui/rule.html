@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="de">
+	<head>
+		<meta charset="utf-8" />
+		<title>Wenn → Dann</title>
+		<script src="https://sdpi-components.dev/releases/v4/sdpi-components.js"></script>
+		<style>
+			.section { color: #d8d8d8; font-weight: 600; font-size: 9pt; margin: 8px 12px 2px; }
+			#webhook-url { user-select: all; color: #8fd0ff; font-size: 8pt; margin: 2px 12px 6px 104px; word-break: break-all; }
+		</style>
+	</head>
+	<body>
+		<div id="tapo-account"></div>
+
+		<div class="section">WENN</div>
+		<sdpi-item label="Auslöser">
+			<sdpi-select setting="trigger" default="webhook">
+				<option value="webhook">Webhook-URL (Cubase, Twitch, OBS …)</option>
+				<option value="sensor">Tapo-Knopf / Sensor am Hub</option>
+			</sdpi-select>
+		</sdpi-item>
+		<div id="webhook-part">
+			<sdpi-item label="Name"><sdpi-textfield setting="triggerName" placeholder="z. B. rec, follow, klingel" default="rec"></sdpi-textfield></sdpi-item>
+			<div id="webhook-url"></div>
+			<p class="tapo-note"><b>?state=on</b> aktiviert, <b>?state=off</b> beendet (alter Zustand kommt zurück), <b>?state=pulse</b> aktiviert für die eingestellte Dauer, <b>?state=toggle</b> schaltet um.</p>
+		</div>
+		<div id="sensor-part">
+			<sdpi-item label="Hub"><sdpi-select setting="sourceHost" datasource="getDevices" hot-reload placeholder="Hub wählen"></sdpi-select></sdpi-item>
+			<sdpi-item label="Hub IP"><sdpi-textfield setting="sourceManualHost" placeholder="optional"></sdpi-textfield></sdpi-item>
+			<sdpi-item label="Knopf/Sensor"><sdpi-select setting="sourceChildId" datasource="getSourceChildren" hot-reload></sdpi-select></sdpi-item>
+			<sdpi-item label="Ereignis">
+				<sdpi-select setting="events" default="click">
+					<option value="click">Klick, Doppelklick, Tür auf, Bewegung</option>
+					<option value="single">Nur einfacher Klick</option>
+					<option value="double">Nur Doppelklick</option>
+					<option value="any">Alle Ereignisse</option>
+				</sdpi-select>
+			</sdpi-item>
+		</div>
+
+		<hr>
+		<div class="section">DANN</div>
+		<sdpi-item label="Aktion">
+			<sdpi-select setting="then" default="red">
+				<option value="red">Lampe rot</option>
+				<option value="color">Lampe in Farbe</option>
+				<option value="white">Lampe Weißton</option>
+				<option value="on">Einschalten</option>
+				<option value="off">Ausschalten</option>
+				<option value="toggle">Umschalten</option>
+				<option value="alarm">Hub klingeln lassen</option>
+				<option value="keyonly">Nur Taste leuchten</option>
+			</sdpi-select>
+		</sdpi-item>
+		<div id="tapo-device"></div>
+		<sdpi-item label="Farbe"><sdpi-color setting="color" default="#ff0000"></sdpi-color></sdpi-item>
+		<sdpi-item label="Weißton (K)"><sdpi-range setting="kelvin" min="2500" max="6500" step="100" default="4000" showlabels></sdpi-range></sdpi-item>
+		<sdpi-item label="Helligkeit"><sdpi-range setting="brightness" min="0" max="100" step="1" default="0" showlabels></sdpi-range></sdpi-item>
+		<sdpi-item label="Klingelton"><sdpi-select setting="ringtone" default="Doorbell Ring 1"><option value="">Standard des Hubs</option><option value="Doorbell Ring 1">Türklingel 1</option><option value="Doorbell Ring 2">Türklingel 2</option><option value="Doorbell Ring 3">Türklingel 3</option><option value="Doorbell Ring 4">Türklingel 4</option><option value="Doorbell Ring 5">Türklingel 5</option><option value="Doorbell Ring 6">Türklingel 6</option><option value="Doorbell Ring 7">Türklingel 7</option><option value="Doorbell Ring 8">Türklingel 8</option><option value="Doorbell Ring 9">Türklingel 9</option><option value="Doorbell Ring 10">Türklingel 10</option><option value="Alarm 1">Alarm 1</option><option value="Alarm 2">Alarm 2</option><option value="Alarm 3">Alarm 3</option><option value="Alarm 4">Alarm 4</option><option value="Alarm 5">Alarm 5</option></sdpi-select></sdpi-item>
+
+		<hr>
+		<sdpi-item label="Dauer">
+			<sdpi-select setting="duration" default="10">
+				<option value="5">5 Sekunden</option><option value="10">10 Sekunden</option><option value="30">30 Sekunden</option><option value="60">1 Minute</option><option value="0">Bis „off“ oder Tastendruck</option>
+			</sdpi-select>
+		</sdpi-item>
+		<sdpi-item label="Tastentext"><sdpi-textfield setting="label" placeholder="z. B. REC, ON AIR, Follow!"></sdpi-textfield></sdpi-item>
+		<sdpi-item label="Blinken">
+			<sdpi-radio setting="blink" default="yes"><option value="yes">Ja</option><option value="no">Nein, dauerhaft rot</option></sdpi-radio>
+		</sdpi-item>
+		<p class="tapo-note">Die Dauer gilt für einmalige Auslöser (Knopf, Sensor, pulse). Mit on/off bleibt es aktiv, bis „off“ kommt. Ein Tastendruck testet die Regel bzw. beendet sie.</p>
+
+		<script src="common.js"></script>
+		<script>
+			(function () {
+				const { streamDeckClient } = SDPIComponents;
+				const send = (p) => streamDeckClient.send("sendToPlugin", p);
+				const show = (s) => {
+					const sensor = s.trigger === "sensor";
+					document.getElementById("webhook-part").style.display = sensor ? "none" : "";
+					document.getElementById("sensor-part").style.display = sensor ? "" : "none";
+				};
+				try { streamDeckClient.getSettings().then((r) => show((r && r.settings) || {})); streamDeckClient.didReceiveSettings.subscribe((ev) => show((ev.payload && ev.payload.settings) || {})); } catch (e) { /* show both parts */ }
+				streamDeckClient.sendToPropertyInspector.subscribe((ev) => {
+					const p = ev.payload || {};
+					if (p.event === "webhookUrl") document.getElementById("webhook-url").textContent = p.text;
+				});
+				send({ event: "webhookUrl" });
+			})();
+		</script>
+	</body>
+</html>

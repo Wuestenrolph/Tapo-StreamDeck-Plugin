@@ -8,6 +8,7 @@
 			<sdpi-item label="Abfrage alle"><sdpi-select setting="pollSeconds" global default="10">
 				<option value="5">5 Sekunden</option><option value="10">10 Sekunden</option><option value="30">30 Sekunden</option><option value="60">60 Sekunden</option>
 			</sdpi-select></sdpi-item>
+			<sdpi-item label="Webhook-Port"><sdpi-textfield setting="webhookPort" global placeholder="8787"></sdpi-textfield></sdpi-item>
 		</details>
 		<hr>`;
 	const device = `

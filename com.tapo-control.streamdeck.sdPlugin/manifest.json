@@ -1,7 +1,7 @@
 {
 	"$schema": "https://schemas.elgato.com/streamdeck/plugins/manifest.json",
 	"Name": "Tapo Control",
-	"Version": "0.3.0.0",
+	"Version": "0.4.0.0",
 	"Author": "Julian",
 	"Description": "Steuert TP-Link Tapo Geräte lokal im Netzwerk: Steckdosen, Lampen, LED-Strips, Schalter, Mehrfachsteckdosen und Hub-Sensoren und die Hub-Klingel. Unterstützt die neue TPAP-Anmeldung und KLAP.",
 	"Category": "Tapo Control",
@@ -134,6 +134,23 @@
 			"States": [
 				{
 					"Image": "imgs/actions/doorbell-key",
+					"TitleAlignment": "top",
+					"ShowTitle": true
+				}
+			]
+		},
+		{
+			"Name": "Wenn → Dann",
+			"UUID": "com.tapo-control.streamdeck.rule",
+			"Icon": "imgs/actions/rule",
+			"Tooltip": "Wenn eine Webhook-URL aufgerufen wird (Cubase/DAWDeck, Twitch/Streamer.bot, OBS …) oder ein Tapo-Knopf/Sensor auslöst, dann schaltet ein Tapo-Gerät und die Taste leuchtet.",
+			"PropertyInspectorPath": "ui/rule.html",
+			"Controllers": [
+				"Keypad"
+			],
+			"States": [
+				{
+					"Image": "imgs/actions/rule-key",
 					"TitleAlignment": "top",
 					"ShowTitle": true
 				}

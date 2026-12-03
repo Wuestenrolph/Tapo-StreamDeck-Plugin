@@ -14,6 +14,7 @@ Steuert TP-Link Tapo Geräte **lokal** (ohne Cloud) vom Elgato Stream Deck aus.
 | **Status / Messwert** | Live-Anzeige: Watt (P110/P115), Temperatur/Luftfeuchte (T310/T315), Ist/Soll-Temperatur (KE100), Tür offen/zu (T110), Bewegung (T100) oder Ein/Aus. | Energiemess-Steckdosen, Hub-Sensoren (über H100/H200) |
 | **Klingel / Alarm** | Lässt den Hub klingeln: 20 Töne (u. a. 10 Türklingeln), Lautstärke, Dauer (einmal bis Dauerton). Erneut drücken stoppt; die Taste wird rot, solange es klingelt. | Hubs (H100, H200 …) |
 | **Klingelknopf / Sensor-Signal** | Taste blinkt rot, wenn ein Tapo-Knopf gedrückt wird (Klick/Doppelklick) oder ein Sensor auslöst (Tür auf, Bewegung). Optional leuchtet eine Lampe rot und geht danach in ihren alten Zustand zurück. Reaktionszeit ca. 1–2 s. | S200B/S200D, T100, T110 am Hub; beliebige Lampe/Steckdose als Signal |
+| **Wenn → Dann** | Tapo-„IFTTT“: **Wenn** eine Webhook-URL aufgerufen wird oder ein Tapo-Knopf/Sensor auslöst, **dann** Lampe rot/Farbe/Weißton/an/aus/umschalten, Hub klingeln lassen oder nur die Taste leuchten lassen. Beim Ende kommt der alte Zustand zurück. | alle |
 
 Alle Tasten werden regelmäßig abgefragt (einstellbar 5–60 s), damit Änderungen aus der Tapo-App oder durch Zeitpläne sichtbar werden.
 
@@ -27,6 +28,24 @@ Alle Tasten werden regelmäßig abgefragt (einstellbar 5–60 s), damit Änderun
 6. **Verbindung testen** zeigt Gerätename, Modell und verwendetes Protokoll.
 
 Tipp: Im Router eine feste IP für die Tapo-Geräte vergeben.
+
+## Webhooks (Wenn → Dann)
+
+Das Plugin startet einen lokalen Server (nur `127.0.0.1`, Port 8787, im Einstellungsbereich änderbar). Jede **Wenn → Dann**-Taste hat einen Namen, z. B. `rec`:
+
+| URL | Wirkung |
+|---|---|
+| `http://127.0.0.1:8787/trigger/rec?state=on` | aktivieren (bleibt an) |
+| `http://127.0.0.1:8787/trigger/rec?state=off` | beenden, Gerät bekommt den alten Zustand zurück |
+| `http://127.0.0.1:8787/trigger/rec?state=pulse` | für die eingestellte Dauer aktivieren |
+| `http://127.0.0.1:8787/trigger/rec?state=toggle` | umschalten |
+
+GET und POST gehen beide; `state=1/0` geht auch. Mehrere Tasten können denselben Namen haben. `http://127.0.0.1:8787/` zeigt alle angelegten Namen.
+
+Beispiele:
+- **Twitch über Streamer.bot:** Sub-Action *Network › Fetch URL* mit `http://127.0.0.1:8787/trigger/follow?state=pulse`.
+- **OBS (Advanced Scene Switcher):** Makro-Aktion *HTTP* bei Aufnahme-Start/Stopp.
+- **Skript/Terminal:** `curl "http://127.0.0.1:8787/trigger/rec?state=on"`
 
 ## Protokolle
 
