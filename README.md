@@ -29,9 +29,20 @@ Alle Tasten werden regelmäßig abgefragt (einstellbar 5–60 s), damit Änderun
 
 Tipp: Im Router eine feste IP für die Tapo-Geräte vergeben.
 
+## Geräte-Übersicht
+
+**Übersicht öffnen** (in jeder Taste) öffnet `http://127.0.0.1:8787/` im Browser:
+
+- **Netzwerk scannen** sucht per UDP-Broadcast und prüft danach jede Adresse der lokalen /24-Netze (findet Geräte auch, wenn Mesh- oder Gastnetze den Broadcast schlucken; dauert ein paar Sekunden). Einzelne IPs lassen sich von Hand hinzufügen.
+- Pro Gerät: Name, Modell, IP, Protokoll (TPAP/KLAP), Zustand, Verbrauch, was es kann (aus `component_nego`), welche Tasten dazu passen, Untergeräte am Hub oder der Mehrfachsteckdose mit Messwerten.
+- Testknöpfe: Ein, Aus, Umschalten, Helligkeit, Hub klingeln lassen.
+- Alle Wenn → Dann-Regeln mit ihren Webhook-URLs zum Kopieren und Testknöpfen (on/off/pulse).
+
+![Übersicht](docs/overview.png)
+
 ## Webhooks (Wenn → Dann)
 
-Das Plugin startet einen lokalen Server (nur `127.0.0.1`, Port 8787, im Einstellungsbereich änderbar). Jede **Wenn → Dann**-Taste hat einen Namen, z. B. `rec`:
+Das Plugin startet einen lokalen Server (`127.0.0.1`, Port 8787, im Einstellungsbereich änderbar). Jede **Wenn → Dann**-Taste hat einen Namen, z. B. `rec`:
 
 | URL | Wirkung |
 |---|---|
@@ -40,12 +51,20 @@ Das Plugin startet einen lokalen Server (nur `127.0.0.1`, Port 8787, im Einstell
 | `http://127.0.0.1:8787/trigger/rec?state=pulse` | für die eingestellte Dauer aktivieren |
 | `http://127.0.0.1:8787/trigger/rec?state=toggle` | umschalten |
 
-GET und POST gehen beide; `state=1/0` geht auch. Mehrere Tasten können denselben Namen haben. `http://127.0.0.1:8787/` zeigt alle angelegten Namen.
+GET und POST gehen beide; `state=1/0` geht auch. Mehrere Tasten können denselben Namen haben. `http://127.0.0.1:8787/` zeigt alle Regeln in der Übersicht.
 
 Beispiele:
 - **Twitch über Streamer.bot:** Sub-Action *Network › Fetch URL* mit `http://127.0.0.1:8787/trigger/follow?state=pulse`.
 - **OBS (Advanced Scene Switcher):** Makro-Aktion *HTTP* bei Aufnahme-Start/Stopp.
 - **Skript/Terminal:** `curl "http://127.0.0.1:8787/trigger/rec?state=on"`
+
+### Dann auch: URL aufrufen
+
+Jede Regel kann zusätzlich zur Tapo-Aktion eine URL aufrufen, getrennt für Start und Ende, per GET oder POST mit Body (JSON wird erkannt). Platzhalter: `{name}`, `{state}` (on/off), `{event}` (z. B. Klick, pulse), `{label}`, `{zeit}`, `{datum}`, `{iso}`, `{ip}`. Damit lassen sich Home Assistant, ntfy, Discord, OBS, Streamer.bot oder andere Regeln anstoßen.
+
+### Heimnetz-Zugang (optional)
+
+Standardmäßig ist der Server nur auf diesem Rechner erreichbar. Mit **Heimnetz: An** lauscht er im ganzen LAN; Anfragen von anderen Geräten brauchen dann `?token=…` oder den Header `X-Tapo-Token` (der Token wird beim Einschalten erzeugt und steht in den Einstellungen). Die Übersichts-API (`/api/…`) nimmt nur Anfragen der Übersichtsseite an, damit fremde Webseiten im Browser keine Geräte schalten können.
 
 ## Protokolle
 
@@ -79,6 +98,7 @@ npm run pack      # erzeugt dist/com.tapo-control.streamdeck.streamDeckPlugin
 npx streamdeck link com.tapo-control.streamdeck.sdPlugin   # Entwicklungsversion in Stream Deck einbinden
 ```
 
+`npx tsx test/sim-dashboard.ts` prüft Übersicht, API, URL-Aktion und Token gegen das gebaute Plugin.
 `npx tsx test/sim-streamdeck.ts` startet das gebaute Plugin gegen eine simulierte Stream-Deck-App und ein simuliertes Tapo-Gerät.
 
 ## Danksagung

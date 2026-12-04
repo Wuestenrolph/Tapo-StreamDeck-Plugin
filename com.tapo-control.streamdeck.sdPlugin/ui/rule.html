@@ -6,7 +6,7 @@
 		<script src="https://sdpi-components.dev/releases/v4/sdpi-components.js"></script>
 		<style>
 			.section { color: #d8d8d8; font-weight: 600; font-size: 9pt; margin: 8px 12px 2px; }
-			#webhook-url { user-select: all; color: #8fd0ff; font-size: 8pt; margin: 2px 12px 6px 104px; word-break: break-all; }
+			#webhook-url { user-select: all; color: #8fd0ff; font-size: 8pt; margin: 2px 12px 6px 104px; word-break: break-all; white-space: pre-wrap; }
 		</style>
 	</head>
 	<body>
@@ -49,7 +49,7 @@
 				<option value="off">Ausschalten</option>
 				<option value="toggle">Umschalten</option>
 				<option value="alarm">Hub klingeln lassen</option>
-				<option value="keyonly">Nur Taste leuchten</option>
+				<option value="keyonly">Nur Taste leuchten (und URL)</option>
 			</sdpi-select>
 		</sdpi-item>
 		<div id="tapo-device"></div>
@@ -57,6 +57,16 @@
 		<sdpi-item label="Weißton (K)"><sdpi-range setting="kelvin" min="2500" max="6500" step="100" default="4000" showlabels></sdpi-range></sdpi-item>
 		<sdpi-item label="Helligkeit"><sdpi-range setting="brightness" min="0" max="100" step="1" default="0" showlabels></sdpi-range></sdpi-item>
 		<sdpi-item label="Klingelton"><sdpi-select setting="ringtone" default="Doorbell Ring 1"><option value="">Standard des Hubs</option><option value="Doorbell Ring 1">Türklingel 1</option><option value="Doorbell Ring 2">Türklingel 2</option><option value="Doorbell Ring 3">Türklingel 3</option><option value="Doorbell Ring 4">Türklingel 4</option><option value="Doorbell Ring 5">Türklingel 5</option><option value="Doorbell Ring 6">Türklingel 6</option><option value="Doorbell Ring 7">Türklingel 7</option><option value="Doorbell Ring 8">Türklingel 8</option><option value="Doorbell Ring 9">Türklingel 9</option><option value="Doorbell Ring 10">Türklingel 10</option><option value="Alarm 1">Alarm 1</option><option value="Alarm 2">Alarm 2</option><option value="Alarm 3">Alarm 3</option><option value="Alarm 4">Alarm 4</option><option value="Alarm 5">Alarm 5</option></sdpi-select></sdpi-item>
+
+		<hr>
+		<div class="section">DANN AUCH: URL AUFRUFEN (optional)</div>
+		<sdpi-item label="Bei Start"><sdpi-textfield setting="urlOn" placeholder="z. B. http://homeassistant:8123/api/webhook/rec"></sdpi-textfield></sdpi-item>
+		<sdpi-item label="Bei Ende"><sdpi-textfield setting="urlOff" placeholder="optional"></sdpi-textfield></sdpi-item>
+		<sdpi-item label="Methode">
+			<sdpi-radio setting="urlMethod" default="GET"><option value="GET">GET</option><option value="POST">POST</option></sdpi-radio>
+		</sdpi-item>
+		<sdpi-item label="Body (POST)"><sdpi-textarea setting="urlBody" rows="3" placeholder='{"text": "{label} um {zeit}", "state": "{state}"}'></sdpi-textarea></sdpi-item>
+		<p class="tapo-note">Platzhalter: <b>{name}</b> Regelname, <b>{state}</b> on/off, <b>{event}</b> Auslöser (z. B. Klick, pulse), <b>{label}</b> Tastentext, <b>{zeit}</b>, <b>{datum}</b>, <b>{iso}</b> Zeitstempel, <b>{ip}</b> Zielgerät. Damit lassen sich Discord, ntfy, Home Assistant, OBS, Streamer.bot oder eine zweite Regel auslösen.</p>
 
 		<hr>
 		<sdpi-item label="Dauer">

@@ -32,6 +32,8 @@ export type MockOptions = { protocol: "TPAP" | "KLAP"; username: string; passwor
 export class MockTapoDevice {
 	state: Record<string, unknown>;
 	children: Record<string, unknown>[] = [];
+	/** Answer for component_nego; undefined = older firmware without it. */
+	components?: string[];
 	requests: { method: string; params?: unknown }[] = [];
 	private server = http.createServer((req, res) => this.handle(req, res));
 	private tpap?: { cipher: TpapCipher; stok: string };
@@ -217,6 +219,9 @@ export class MockTapoDevice {
 			case "stop_alarm":
 				this.state.in_alarm = false;
 				return { error_code: 0 };
+			case "component_nego":
+				if (!this.components) return { error_code: -1002 };
+				return { error_code: 0, result: { component_list: this.components.map((id) => ({ id, ver_code: 1 })) } };
 			case "get_current_power":
 				return { error_code: 0, result: { current_power: 42 } };
 			case "get_child_device_list":

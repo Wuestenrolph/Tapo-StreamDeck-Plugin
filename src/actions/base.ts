@@ -10,6 +10,7 @@ import type { JsonObject, JsonValue } from "@elgato/utils";
 import { type DeviceSettings, type DeviceState, devices, resolveHost } from "../device-manager";
 import { renderError } from "../render";
 import { TapoError } from "../tapo/errors";
+import { webhooks } from "../webhook";
 
 export type BaseSettings = DeviceSettings & JsonObject;
 
@@ -119,6 +120,9 @@ export abstract class TapoAction<S extends BaseSettings> extends SingletonAction
 				});
 				break;
 			}
+			case "openDashboard":
+				await streamDeck.system.openUrl(webhooks.url);
+				break;
 			case "getChildren":
 				await streamDeck.ui.sendToPropertyInspector({ event: "getChildren", items: await devices.childItems(settings) });
 				break;

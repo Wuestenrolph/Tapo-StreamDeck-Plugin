@@ -29,9 +29,58 @@ export type RuleSettings = BaseSettings & {
 	duration?: string | number; // seconds a one-shot trigger stays active; 0 = until "off" or key press
 	label?: string;
 	blink?: "yes" | "no";
+	/** "Dann: URL aufrufen", in addition to the device action. */
+	urlOn?: string;
+	urlOff?: string;
+	urlMethod?: "GET" | "POST";
+	urlBody?: string;
 };
 
-type Active = { label: string; timer?: NodeJS.Timeout; blink?: NodeJS.Timeout; phase: boolean };
+/** Fills `{name}`, `{state}`, `{event}`, `{label}`, `{zeit}`, `{datum}`, `{iso}`, `{ip}` into a URL or body. */
+export function fillPlaceholders(template: string, values: Record<string, string>, encode: (v: string) => string): string {
+	return template.replace(/\{(\w+)\}/g, (all, key: string) => (key.toLowerCase() in values ? encode(values[key.toLowerCase()]) : all));
+}
+
+const jsonEscape = (v: string) => JSON.stringify(v).slice(1, -1);
+
+/** Calls the rule's URL (GET or POST with body). Errors are logged, never thrown. */
+export async function callRuleUrl(s: RuleSettings, which: "on" | "off", info: { event: string; label: string }): Promise<number | undefined> {
+	const template = (which === "on" ? s.urlOn : s.urlOff)?.trim();
+	if (!template) return undefined;
+	const now = new Date();
+	const pad = (n: number) => String(n).padStart(2, "0");
+	const values: Record<string, string> = {
+		name: normName(s),
+		state: which,
+		event: info.event,
+		label: info.label,
+		zeit: `${pad(now.getHours())}:${pad(now.getMinutes())}:${pad(now.getSeconds())}`,
+		datum: `${pad(now.getDate())}.${pad(now.getMonth() + 1)}.${now.getFullYear()}`,
+		iso: now.toISOString(),
+		ip: resolveHost(s) ?? "",
+	};
+	let url = fillPlaceholders(template, values, encodeURIComponent);
+	if (!/^https?:\/\//i.test(url)) url = `http://${url}`;
+	const method = s.urlMethod === "POST" ? "POST" : "GET";
+	const init: RequestInit = { method, signal: AbortSignal.timeout(5000) };
+	if (method === "POST") {
+		const raw = s.urlBody?.trim() ?? "";
+		const looksJson = raw.startsWith("{") || raw.startsWith("[");
+		const body = fillPlaceholders(raw, values, looksJson ? jsonEscape : (v) => v);
+		init.body = body;
+		init.headers = { "Content-Type": looksJson ? "application/json" : "text/plain; charset=utf-8" };
+	}
+	try {
+		const r = await fetch(url, init);
+		streamDeck.logger.info(`URL ${method} ${url} → ${r.status}`);
+		return r.status;
+	} catch (error) {
+		streamDeck.logger.warn(`URL ${method} ${url} fehlgeschlagen: ${String((error as Error)?.message ?? error)}`);
+		return 0;
+	}
+}
+
+type Active = { label: string; event: string; timer?: NodeJS.Timeout; blink?: NodeJS.Timeout; phase: boolean };
 
 const normName = (s: RuleSettings) => (s.triggerName ?? "").trim().toLowerCase() || "rec";
 
@@ -63,7 +112,7 @@ export class RuleAction extends TapoAction<RuleSettings> {
 
 	private track(action: Action<RuleSettings>, s: RuleSettings): void {
 		this.settings.set(action.id, { action, s });
-		webhooks.setNames([...this.settings.values()].filter((x) => (x.s.trigger ?? "webhook") === "webhook").map((x) => normName(x.s)));
+		this.publishRules();
 		this.unsub.get(action.id)?.();
 		this.unsub.delete(action.id);
 		const source: DeviceSettings = { host: s.sourceHost, manualHost: s.sourceManualHost };
@@ -78,6 +127,26 @@ export class RuleAction extends TapoAction<RuleSettings> {
 		}
 	}
 
+	/** Tells the overview page which rules exist and which are active. */
+	private publishRules(): void {
+		webhooks.setRules(
+			[...this.settings.entries()].map(([id, { s }]) => ({
+				name: normName(s),
+				trigger: s.trigger === "sensor" ? ("sensor" as const) : ("webhook" as const),
+				then: s.then ?? "red",
+				label: s.label?.trim() || undefined,
+				active: this.active.has(id),
+			})),
+		);
+	}
+
+	private webhookText(s: RuleSettings): string {
+		if (webhooks.lastError) return `⚠ ${webhooks.lastError}`;
+		const path = `/trigger/${encodeURIComponent(normName(s))}`;
+		const lan = webhooks.lanUrls[0];
+		return `${webhooks.url}${path}${lan ? `\nHeimnetz: ${lan}${path}?token=…` : ""}`;
+	}
+
 	override async onWillAppear(ev: WillAppearEvent<RuleSettings>): Promise<void> {
 		this.track(ev.action, ev.payload.settings);
 		await super.onWillAppear(ev);
@@ -87,7 +156,7 @@ export class RuleAction extends TapoAction<RuleSettings> {
 		this.track(ev.action, ev.payload.settings);
 		await super.onDidReceiveSettings(ev);
 		await streamDeck.ui.sendToPropertyInspector({ event: "getSourceChildren", items: await devices.childItems({ host: ev.payload.settings.sourceHost, manualHost: ev.payload.settings.sourceManualHost }) });
-		await streamDeck.ui.sendToPropertyInspector({ event: "webhookUrl", text: `${webhooks.url}/trigger/${encodeURIComponent(normName(ev.payload.settings))}` });
+		await streamDeck.ui.sendToPropertyInspector({ event: "webhookUrl", text: this.webhookText(ev.payload.settings) });
 	}
 
 	override onWillDisappear(ev: WillDisappearEvent<RuleSettings>): void {
@@ -107,10 +176,7 @@ export class RuleAction extends TapoAction<RuleSettings> {
 		}
 		if (p?.event === "webhookUrl") {
 			const s = await ev.action.getSettings();
-			await streamDeck.ui.sendToPropertyInspector({
-				event: "webhookUrl",
-				text: webhooks.lastError ? `⚠ ${webhooks.lastError}` : `${webhooks.url}/trigger/${encodeURIComponent(normName(s))}`,
-			});
+			await streamDeck.ui.sendToPropertyInspector({ event: "webhookUrl", text: this.webhookText(s) });
 			return;
 		}
 		await super.onSendToPlugin(ev);
@@ -143,13 +209,13 @@ export class RuleAction extends TapoAction<RuleSettings> {
 		if (state === "toggle") state = isActive ? "off" : "on";
 		if (state === "off") return this.deactivate(id, action, s);
 		if (state === "on" && isActive) return;
-		await this.activate(id, action, s, state === "pulse", label);
+		await this.activate(id, action, s, state === "pulse", label, label ?? state);
 	}
 
-	private async activate(id: string, action: Action<RuleSettings>, s: RuleSettings, pulse: boolean, label?: string): Promise<void> {
+	private async activate(id: string, action: Action<RuleSettings>, s: RuleSettings, pulse: boolean, label?: string, event = "pulse"): Promise<void> {
 		const previous = this.active.get(id);
 		if (previous?.timer) clearTimeout(previous.timer);
-		const a: Active = previous ?? { label: label ?? s.label?.trim() ?? "", phase: false };
+		const a: Active = previous ?? { label: label ?? s.label?.trim() ?? "", event, phase: false };
 		if (label) a.label = label;
 		this.active.set(id, a);
 
@@ -158,6 +224,8 @@ export class RuleAction extends TapoAction<RuleSettings> {
 		this.showActive(id, action, s);
 
 		if (previous) return; // already applied
+		this.publishRules();
+		void callRuleUrl(s, "on", { event, label: a.label || s.label?.trim() || "" });
 		try {
 			const then = s.then ?? "red";
 			if (then === "alarm") {
@@ -180,6 +248,8 @@ export class RuleAction extends TapoAction<RuleSettings> {
 		clearTimeout(a.timer);
 		clearInterval(a.blink);
 		this.active.delete(id);
+		this.publishRules();
+		void callRuleUrl(s, "off", { event: a.event, label: a.label || s.label?.trim() || "" });
 		try {
 			if ((s.then ?? "red") === "alarm") await devices.call(s, "stop_alarm");
 			else if (resolveHost(s)) await signalLights.restore(s);

@@ -49,9 +49,9 @@ export function post(url: string, body: Buffer | string, options: HttpOptions = 
 			},
 		);
 
-		request.setTimeout(options.timeoutMs ?? 5000, () => {
-			request.destroy(new TapoError("UNREACHABLE", `Zeitüberschreitung bei ${target.host}`));
-		});
+		// Hard deadline for the whole request (socket timeouts only count idle time).
+		const deadline = setTimeout(() => request.destroy(new TapoError("UNREACHABLE", `Zeitüberschreitung bei ${target.host}`)), options.timeoutMs ?? 5000);
+		request.on("close", () => clearTimeout(deadline));
 		request.on("error", (error: NodeJS.ErrnoException) => {
 			if (error instanceof TapoError) return reject(error);
 			reject(new TapoError("UNREACHABLE", `Gerät ${target.host} nicht erreichbar (${error.code ?? error.message})`));

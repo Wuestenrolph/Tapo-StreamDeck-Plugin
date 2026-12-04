@@ -17,8 +17,13 @@ for (const a of actions) streamDeck.actions.registerAction(a);
 
 await streamDeck.connect();
 await devices.init();
-webhooks.start(devices.webhookPort);
-streamDeck.settings.onDidReceiveGlobalSettings(() => webhooks.start(devices.webhookPort));
+const startServer = async () => {
+	// Home network access needs a token; create one the first time it is switched on.
+	const token = devices.lanAccess ? await devices.ensureToken() : devices.token;
+	webhooks.start({ port: devices.webhookPort, lan: devices.lanAccess, token });
+};
+await startServer();
+streamDeck.settings.onDidReceiveGlobalSettings(() => void startServer());
 
 // Keep keys in sync with changes made in the Tapo app, by schedules or by other keys.
 let polling = false;

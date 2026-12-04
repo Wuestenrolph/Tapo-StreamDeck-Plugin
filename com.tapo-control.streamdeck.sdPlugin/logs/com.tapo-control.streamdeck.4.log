@@ -1,0 +1,10 @@
+2026-12-04T07:50:06.221Z INFO  Webhook-Server läuft auf 127.0.0.1:18788
+2026-12-04T07:50:07.369Z INFO  Trigger „live“ (on) → 1 Regel(n)
+2026-12-04T07:50:07.376Z INFO  URL POST http://127.0.0.1:42379/start?n=live&s=on&l=ON%20AIR → 200
+2026-12-04T07:50:07.875Z INFO  Trigger „live“ (off) → 1 Regel(n)
+2026-12-04T07:50:07.876Z INFO  URL POST http://127.0.0.1:42379/stop → 200
+2026-12-04T07:50:08.385Z INFO  Webhook-Server läuft auf 0.0.0.0:18788 (Heimnetz, mit Token)
+2026-12-04T07:50:08.989Z INFO  Trigger „live“ (pulse) → 1 Regel(n)
+2026-12-04T07:50:08.991Z INFO  URL POST http://127.0.0.1:42379/start?n=live&s=on&l=ON%20AIR → 200
+2026-12-04T07:50:08.992Z INFO  Trigger „live“ (off) → 1 Regel(n)
+2026-12-04T07:50:08.994Z INFO  URL POST http://127.0.0.1:42379/stop → 200
