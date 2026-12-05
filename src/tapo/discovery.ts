@@ -2,6 +2,7 @@ import { generateKeyPairSync, randomBytes } from "node:crypto";
 import dgram from "node:dgram";
 import os from "node:os";
 
+import { broadcastAddress } from "../util";
 import { crc32 } from "./crypto";
 import { post, postJson, sessionCookie } from "./http";
 
