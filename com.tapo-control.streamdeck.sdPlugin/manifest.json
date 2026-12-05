@@ -1,9 +1,9 @@
 {
 	"$schema": "https://schemas.elgato.com/streamdeck/plugins/manifest.json",
 	"Name": "Tapo Control",
-	"Version": "0.1.0.0",
+	"Version": "0.5.0.0",
 	"Author": "Julian",
-	"Description": "Steuert TP-Link Tapo Geräte lokal im Netzwerk: Steckdosen, Lampen, LED-Strips, Schalter, Mehrfachsteckdosen und Hub-Sensoren. Unterstützt die neue TPAP-Anmeldung und KLAP.",
+	"Description": "Steuert TP-Link Tapo Geräte lokal im Netzwerk: Steckdosen, Lampen, LED-Strips, Schalter, Mehrfachsteckdosen und Hub-Sensoren und die Hub-Klingel. Unterstützt die neue TPAP-Anmeldung und KLAP.",
 	"Category": "Tapo Control",
 	"CategoryIcon": "imgs/plugin/category",
 	"Icon": "imgs/plugin/marketplace",
@@ -100,6 +100,57 @@
 			"States": [
 				{
 					"Image": "imgs/actions/status-key",
+					"TitleAlignment": "top",
+					"ShowTitle": true
+				}
+			]
+		},
+		{
+			"Name": "Klingel / Alarm",
+			"UUID": "com.tapo-control.streamdeck.alarm",
+			"Icon": "imgs/actions/alarm",
+			"Tooltip": "Lässt die Sirene/den Gong eines Tapo-Hubs (H100/H200) klingeln. Erneut drücken stoppt.",
+			"PropertyInspectorPath": "ui/alarm.html",
+			"Controllers": [
+				"Keypad"
+			],
+			"States": [
+				{
+					"Image": "imgs/actions/alarm-key",
+					"TitleAlignment": "top",
+					"ShowTitle": true
+				}
+			]
+		},
+		{
+			"Name": "Klingelknopf / Sensor-Signal",
+			"UUID": "com.tapo-control.streamdeck.doorbell",
+			"Icon": "imgs/actions/doorbell",
+			"Tooltip": "Lässt die Taste blinken, wenn ein Tapo-Knopf (S200B/S200D) gedrückt wird oder ein Sensor auslöst. Optional leuchtet eine Lampe rot.",
+			"PropertyInspectorPath": "ui/doorbell.html",
+			"Controllers": [
+				"Keypad"
+			],
+			"States": [
+				{
+					"Image": "imgs/actions/doorbell-key",
+					"TitleAlignment": "top",
+					"ShowTitle": true
+				}
+			]
+		},
+		{
+			"Name": "Wenn → Dann",
+			"UUID": "com.tapo-control.streamdeck.rule",
+			"Icon": "imgs/actions/rule",
+			"Tooltip": "Wenn eine Webhook-URL aufgerufen wird (Cubase/DAWDeck, Twitch/Streamer.bot, OBS …) oder ein Tapo-Knopf/Sensor auslöst, dann schaltet ein Tapo-Gerät und die Taste leuchtet.",
+			"PropertyInspectorPath": "ui/rule.html",
+			"Controllers": [
+				"Keypad"
+			],
+			"States": [
+				{
+					"Image": "imgs/actions/rule-key",
 					"TitleAlignment": "top",
 					"ShowTitle": true
 				}

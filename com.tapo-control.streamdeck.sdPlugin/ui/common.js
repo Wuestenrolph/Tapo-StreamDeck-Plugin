@@ -8,7 +8,20 @@
 			<sdpi-item label="Abfrage alle"><sdpi-select setting="pollSeconds" global default="10">
 				<option value="5">5 Sekunden</option><option value="10">10 Sekunden</option><option value="30">30 Sekunden</option><option value="60">60 Sekunden</option>
 			</sdpi-select></sdpi-item>
+			<sdpi-item label="Webhook-Port"><sdpi-textfield setting="webhookPort" global placeholder="8787"></sdpi-textfield></sdpi-item>
+			<sdpi-item label="Heimnetz">
+				<sdpi-select setting="lanAccess" global default="no">
+					<option value="no">Aus: nur dieser Rechner</option>
+					<option value="yes">An: andere Geräte mit Token</option>
+				</sdpi-select>
+			</sdpi-item>
+			<sdpi-item label="Token" class="tapo-lan"><sdpi-textfield setting="webhookToken" global placeholder="wird automatisch erzeugt"></sdpi-textfield></sdpi-item>
+			<p class="tapo-note tapo-lan">Andere Geräte im Heimnetz (Handy, NAS, Home Assistant …) hängen <b>?token=…</b> an die URL oder senden den Header <b>X-Tapo-Token</b>.</p>
 		</details>
+		<sdpi-item label="">
+			<button type="button" class="tapo-btn" id="tapo-dashboard">Übersicht öffnen</button>
+			<span class="tapo-hint">Alle Geräte, Funktionen und Webhook-URLs im Browser</span>
+		</sdpi-item>
 		<hr>`;
 	const device = `
 		<sdpi-item label="Gerät">
@@ -48,6 +61,7 @@
 	const { streamDeckClient } = SDPIComponents;
 	const send = (payload) => streamDeckClient.send("sendToPlugin", payload);
 
+	document.getElementById("tapo-dashboard")?.addEventListener("click", () => send({ event: "openDashboard" }));
 	document.getElementById("tapo-discover")?.addEventListener("click", () => send({ event: "discover" }));
 	document.getElementById("tapo-test")?.addEventListener("click", () => {
 		const el = document.getElementById("tapo-test-result");
@@ -68,9 +82,16 @@
 	});
 
 	// Collapse the account section once credentials exist; search the network on first open.
+	const showLan = (s) => document.querySelectorAll(".tapo-lan").forEach((el) => (el.style.display = s.lanAccess === "yes" ? "" : "none"));
 	streamDeckClient.getGlobalSettings().then((g) => {
 		const s = (g && g.settings) || g || {};
 		if (s.username && s.password) document.querySelector("details.tapo-account")?.removeAttribute("open");
+		showLan(s);
 	});
+	try {
+		streamDeckClient.didReceiveGlobalSettings.subscribe((ev) => showLan((ev.payload && ev.payload.settings) || {}));
+	} catch (e) {
+		/* keep the token field visible */
+	}
 	send({ event: "discover" });
 })();

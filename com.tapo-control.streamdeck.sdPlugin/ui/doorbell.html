@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="de">
+	<head>
+		<meta charset="utf-8" />
+		<title>Klingelknopf / Sensor-Signal</title>
+		<script src="https://sdpi-components.dev/releases/v4/sdpi-components.js"></script>
+	</head>
+	<body>
+		<div id="tapo-account"></div>
+		<p class="tapo-note">Oben den <b>Hub</b> wählen und unter „Dose / Sensor“ den Knopf (S200B/S200D) oder Sensor (T100 Bewegung, T110 Tür).</p>
+		<div id="tapo-device"></div>
+		<sdpi-item label="Reagieren auf">
+			<sdpi-select setting="events" default="click">
+				<option value="click">Klick, Doppelklick, Tür auf, Bewegung</option>
+				<option value="single">Nur einfacher Klick</option>
+				<option value="double">Nur Doppelklick</option>
+				<option value="any">Alle Ereignisse</option>
+			</sdpi-select>
+		</sdpi-item>
+		<sdpi-item label="Blinken">
+			<sdpi-select setting="seconds" default="15">
+				<option value="5">5 Sekunden</option><option value="15">15 Sekunden</option><option value="30">30 Sekunden</option><option value="60">1 Minute</option><option value="0">Bis Taste gedrückt</option>
+			</sdpi-select>
+		</sdpi-item>
+		<hr>
+		<sdpi-item label="Lampe dazu">
+			<sdpi-select setting="lampAction" default="none">
+				<option value="none">Keine</option>
+				<option value="red">Rot leuchten, danach wie vorher</option>
+				<option value="on">Einschalten</option>
+				<option value="toggle">Umschalten</option>
+			</sdpi-select>
+		</sdpi-item>
+		<sdpi-item label="Lampe"><sdpi-select setting="targetHost" datasource="getDevices" hot-reload placeholder="Gerät wählen"></sdpi-select></sdpi-item>
+		<sdpi-item label="Lampe IP"><sdpi-textfield setting="targetManualHost" placeholder="optional, z. B. 192.168.178.41"></sdpi-textfield></sdpi-item>
+		<sdpi-item label="Lampe Dose"><sdpi-select setting="targetChildId" datasource="getTargetChildren" hot-reload default=""></sdpi-select></sdpi-item>
+		<p class="tapo-note">Der Hub wird alle 1,5 Sekunden abgefragt. Ein Tastendruck auf dem Stream Deck beendet das Blinken.</p>
+		<script src="common.js"></script>
+	</body>
+</html>

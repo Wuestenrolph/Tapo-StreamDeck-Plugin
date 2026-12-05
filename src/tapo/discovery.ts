@@ -3,6 +3,7 @@ import dgram from "node:dgram";
 import os from "node:os";
 
 import { crc32 } from "./crypto";
+import { post, postJson, sessionCookie } from "./http";
 
 export type DiscoveredDevice = {
 	ip: string;
@@ -110,4 +111,66 @@ export function discoverDevices(timeoutMs = 4000): Promise<DiscoveredDevice[]> {
 			timer = setTimeout(finish, timeoutMs);
 		});
 	});
+}
+
+/** The /24 networks of all local IPv4 interfaces, as "a.b.c" prefixes. */
+export function localSubnets(): string[] {
+	const result = new Set<string>();
+	for (const addresses of Object.values(os.networkInterfaces())) {
+		for (const a of addresses ?? []) {
+			if (a.family !== "IPv4" || a.internal || a.address.startsWith("169.254.")) continue;
+			result.add(a.address.split(".").slice(0, 3).join("."));
+		}
+	}
+	return [...result];
+}
+
+/**
+ * Checks whether `ip` looks like a Tapo device without logging in: TPAP devices answer the
+ * `discover` login sub-method, KLAP devices answer handshake1 with a 48-byte seed/hash and a
+ * TP_SESSIONID cookie. Returns the protocol, or `undefined`.
+ */
+export async function probeTapo(host: string, timeoutMs = 900): Promise<"TPAP" | "KLAP" | undefined> {
+	try {
+		const r = await postJson(`http://${host}/`, { method: "login", params: { sub_method: "discover" } }, { timeoutMs });
+		if (r.status === 200) {
+			try {
+				const body = JSON.parse(r.body.toString("utf8")) as { error_code?: number; result?: { tpap?: unknown } };
+				if (body.error_code === 0 && body.result?.tpap) return "TPAP";
+			} catch {
+				// not JSON: maybe KLAP
+			}
+		}
+	} catch {
+		// nothing answers on port 80: not a Tapo device, skip the second probe (keeps the scan fast)
+		return undefined;
+	}
+	try {
+		const r = await post(`http://${host}/app/handshake1`, randomBytes(16), { timeoutMs });
+		if (r.status === 200 && r.body.length === 48 && sessionCookie(r.headers)) return "KLAP";
+	} catch {
+		// not a Tapo device
+	}
+	return undefined;
+}
+
+/** Probes every address of the local /24 networks (or `prefixes`) with limited concurrency. */
+export async function scanSubnets(
+	prefixes = localSubnets(),
+	onProgress?: (done: number, total: number) => void,
+): Promise<{ ip: string; protocol: "TPAP" | "KLAP" }[]> {
+	const targets = prefixes.flatMap((p) => Array.from({ length: 254 }, (_, i) => `${p}.${i + 1}`));
+	const found: { ip: string; protocol: "TPAP" | "KLAP" }[] = [];
+	let next = 0;
+	let done = 0;
+	const worker = async () => {
+		while (next < targets.length) {
+			const ip = targets[next++];
+			const protocol = await probeTapo(ip);
+			if (protocol) found.push({ ip, protocol });
+			onProgress?.(++done, targets.length);
+		}
+	};
+	await Promise.all(Array.from({ length: 64 }, worker));
+	return found.sort((a, b) => a.ip.localeCompare(b.ip, undefined, { numeric: true }));
 }

@@ -4,7 +4,7 @@ import { after, before, describe, test } from "node:test";
 import { TapoDevice } from "../src/tapo/device";
 import { MockTapoDevice } from "./mock-device";
 
-const USER = "julian@example.com";
+const USER = "user@example.com";
 const PASS = "geheim123";
 
 for (const protocol of ["TPAP", "KLAP"] as const) {
@@ -59,4 +59,19 @@ for (const protocol of ["TPAP", "KLAP"] as const) {
 test("unreachable device reports UNREACHABLE", async () => {
 	const device = new TapoDevice("127.0.0.1:1", USER, PASS);
 	await assert.rejects(device.getDeviceInfo(), (e: Error & { kind?: string }) => e.kind === "UNREACHABLE");
+});
+
+test("hub chime plays and stops", async () => {
+	const mock = new MockTapoDevice({ protocol: "TPAP", username: USER, password: PASS, model: "H100" });
+	const host = await mock.start();
+	try {
+		const device = new TapoDevice(host, USER, PASS);
+		await device.request("play_alarm", { alarm_type: "Doorbell Ring 1", alarm_volume: "high", alarm_duration: 5 });
+		assert.equal((await device.getDeviceInfo()).in_alarm, true);
+		assert.deepEqual(mock.requests.find((r) => r.method === "play_alarm")?.params, { alarm_type: "Doorbell Ring 1", alarm_volume: "high", alarm_duration: 5 });
+		await device.request("stop_alarm");
+		assert.equal((await device.getDeviceInfo()).in_alarm, false);
+	} finally {
+		await mock.stop();
+	}
 });

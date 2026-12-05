@@ -1,6 +1,6 @@
 /** Dynamic key images as SVG data URIs (144×144). */
 
-export type Glyph = "power" | "bulb" | "brightness" | "color" | "plug" | "thermo" | "sensor" | "bolt" | "alert";
+export type Glyph = "power" | "bulb" | "brightness" | "color" | "plug" | "thermo" | "sensor" | "bolt" | "bell" | "alert";
 
 const OFF = "#5b5b63";
 const ON = "#ffc845";
@@ -30,6 +30,8 @@ const glyphs: Record<Glyph, (c: string) => string> = {
 	sensor: (c) =>
 		`<circle cx="72" cy="64" r="10" fill="${c}"/><path d="M50 42a32 32 0 0 0 0 44M94 42a32 32 0 0 1 0 44" fill="none" stroke="${c}" stroke-width="7" stroke-linecap="round"/>`,
 	bolt: (c) => `<path d="M80 22 46 72h22l-6 42 36-54H74z" fill="${c}"/>`,
+	bell: (c) =>
+		`<path d="M72 24c-17 0-28 13-28 30v20l-10 16h76l-10-16V54c0-17-11-30-28-30z" fill="${c}"/><path d="M60 98a12 12 0 0 0 24 0z" fill="${c}"/>`,
 	alert: () =>
 		`<path d="M72 26 30 102h84z" fill="#e5484d"/><rect x="68" y="50" width="8" height="30" rx="4" fill="#fff"/><circle cx="72" cy="90" r="5" fill="#fff"/>`,
 };

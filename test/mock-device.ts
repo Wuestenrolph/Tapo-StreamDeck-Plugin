@@ -32,6 +32,8 @@ export type MockOptions = { protocol: "TPAP" | "KLAP"; username: string; passwor
 export class MockTapoDevice {
 	state: Record<string, unknown>;
 	children: Record<string, unknown>[] = [];
+	/** Answer for component_nego; undefined = older firmware without it. */
+	components?: string[];
 	requests: { method: string; params?: unknown }[] = [];
 	private server = http.createServer((req, res) => this.handle(req, res));
 	private tpap?: { cipher: TpapCipher; stok: string };
@@ -211,6 +213,15 @@ export class MockTapoDevice {
 			case "set_device_info":
 				Object.assign(this.state, request.params);
 				return { error_code: 0 };
+			case "play_alarm":
+				this.state.in_alarm = true;
+				return { error_code: 0 };
+			case "stop_alarm":
+				this.state.in_alarm = false;
+				return { error_code: 0 };
+			case "component_nego":
+				if (!this.components) return { error_code: -1002 };
+				return { error_code: 0, result: { component_list: this.components.map((id) => ({ id, ver_code: 1 })) } };
 			case "get_current_power":
 				return { error_code: 0, result: { current_power: 42 } };
 			case "get_child_device_list":
@@ -221,6 +232,10 @@ export class MockTapoDevice {
 				if (!child) return { error_code: -1008 };
 				const inner = p.requestData.params.requests[0];
 				if (inner.method === "set_device_info") Object.assign(child, inner.params);
+				if (inner.method === "get_trigger_logs") {
+					const logs = ((child.logs as unknown[]) ?? []).slice().reverse();
+					return { error_code: 0, result: { responseData: { result: { responses: [{ method: inner.method, error_code: 0, result: { start_id: 0, sum: logs.length, logs } }] } } } };
+				}
 				return { error_code: 0, result: { responseData: { result: { responses: [{ method: inner.method, error_code: 0, result: {} }] } } } };
 			}
 			default:
