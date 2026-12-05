@@ -15,6 +15,9 @@ const rec = { trigger: "webhook", triggerName: "rec", then: "red", host: bulbHos
 const btn = { trigger: "sensor", sourceHost: hubHost, sourceChildId: "BTN", then: "alarm", host: hubHost, duration: "3", ringtone: "Doorbell Ring 3" };
 const settingsOf: Record<string, any> = { R1: rec, R2: btn };
 const log: any[] = [];
+let failures = 0;
+const check = (name: string, ok: boolean, extra = "") => { console.log(`${ok ? "✓" : "✗"} ${name}${extra ? ` — ${extra}` : ""}`); if (!ok) failures++; };
+const seen: Record<string, any> = {};
 const wss = new WebSocketServer({ port: 0 });
 const bulbState = () => JSON.stringify({ on: bulb.state.device_on, hue: bulb.state.hue, sat: bulb.state.saturation, ct: bulb.state.color_temp, br: bulb.state.brightness });
 const call = async (path: string) => console.log(">>", path, await (await fetch(`http://127.0.0.1:${PORT}${path}`)).text());
@@ -28,10 +31,11 @@ wss.on("connection", (ws) => {
 				for (const [ctx, s] of Object.entries(settingsOf)) send({ event: "willAppear", action: `${UUID}.rule`, context: ctx, device: "dev1", payload: { controller: "Keypad", coordinates: { column: 0, row: 0 }, isInMultiAction: false, settings: s } });
 			}, 200);
 			setTimeout(() => call("/trigger/rec?state=on"), 1500);
-			setTimeout(() => console.log("bulb while recording:", bulbState()), 2500);
+			setTimeout(() => { seen.rec = JSON.parse(bulbState()); console.log("bulb while recording:", bulbState()); }, 2500);
 			setTimeout(() => call("/trigger/rec?state=off"), 3000);
-			setTimeout(() => console.log("bulb after recording:", bulbState()), 4000);
+			setTimeout(() => { seen.after = JSON.parse(bulbState()); console.log("bulb after recording:", bulbState()); }, 4000);
 			setTimeout(() => { (hub.children[0].logs as any[]).push({ id: 6, timestamp: 2, event: "singleClick" }); console.log(">> Knopf gedrückt"); }, 4200);
+			setTimeout(() => { seen.alarm = hub.state.in_alarm; seen.alarmParams = hub.requests.find((r) => r.method === "play_alarm")?.params; }, 6400);
 			setTimeout(() => console.log("hub in_alarm:", hub.state.in_alarm, JSON.stringify(hub.requests.filter((r) => r.method.includes("alarm")))), 6500);
 		}
 		if (m.event === "getGlobalSettings") send({ event: "didReceiveGlobalSettings", id: m.id, payload: { settings: { username: "u@x.de", password: "pw", webhookPort: String(PORT) } } });
@@ -49,5 +53,8 @@ setTimeout(async () => {
 		const dedup = imgs;
 		console.log(ctx, "key:", dedup.join(" | "));
 	}
-	await bulb.stop(); await hub.stop(); wss.close(); process.exit(0);
+	check("Lampe rot während Aufnahme", seen.rec?.on === true && seen.rec?.hue === 0 && seen.rec?.sat === 100, JSON.stringify(seen.rec));
+	check("Lampe nach Aufnahme wie vorher", seen.after?.on === false && seen.after?.ct === 2700 && seen.after?.br === 30, JSON.stringify(seen.after));
+	check("Knopf am Hub lässt Hub klingeln", seen.alarm === true && seen.alarmParams?.alarm_type === "Doorbell Ring 3", JSON.stringify(seen.alarmParams));
+	await bulb.stop(); await hub.stop(); wss.close(); process.exit(failures ? 1 : 0);
 }, 9000);

@@ -1,12 +1,16 @@
 {
-  "name": "tapo-streamdeck",
-  "version": "1.0.0",
-  "description": "",
-  "main": "index.js",
+  "name": "tapo-streamdeck-plugin",
+  "version": "0.5.0",
+  "description": "Elgato Stream Deck plugin that controls TP-Link Tapo devices locally (TPAP/KLAP)",
   "scripts": {
-    "test": "tsx --test test/*.test.ts",
     "build": "rollup -c",
     "watch": "rollup -c -w --watch.onEnd=\"streamdeck restart com.tapo-control.streamdeck\"",
+    "typecheck": "tsc --noEmit -p .",
+    "test": "tsx --test test/*.test.ts",
+    "test:sim": "npm run build && tsx test/sim-streamdeck.ts && tsx test/sim-doorbell.ts && tsx test/sim-rule.ts && tsx test/sim-dashboard.ts",
+    "validate": "streamdeck validate com.tapo-control.streamdeck.sdPlugin",
+    "check-version": "node scripts/check-version.mjs",
+    "ci": "npm run typecheck && npm test && npm run test:sim && npm run validate",
     "pack": "npm run build && streamdeck pack com.tapo-control.streamdeck.sdPlugin --output dist --force"
   },
   "keywords": [],
@@ -30,7 +34,12 @@
     "rollup": "^4.69.3",
     "tslib": "^2.9.1",
     "tsx": "^4.23.15",
-    "typescript": "^5.9.3"
+    "typescript": "^5.9.3",
+    "ws": "^8.23.1"
   },
-  "type": "module"
+  "type": "module",
+  "private": true,
+  "engines": {
+    "node": ">=20"
+  }
 }

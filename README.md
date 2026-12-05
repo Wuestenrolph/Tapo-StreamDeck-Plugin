@@ -1,4 +1,6 @@
-# Tapo Control – Stream Deck Plugin
+# Tapo Control
+
+[![CI](https://github.com/Wuestenrolph/Tapo-StreamDeck-Plugin/actions/workflows/ci.yml/badge.svg)](https://github.com/Wuestenrolph/Tapo-StreamDeck-Plugin/actions/workflows/ci.yml) – Stream Deck Plugin
 
 Steuert TP-Link Tapo Geräte **lokal** (ohne Cloud) vom Elgato Stream Deck aus.
 
@@ -91,15 +93,21 @@ Details stehen im Plugin-Log (`com.tapo-control.streamdeck.sdPlugin/logs`).
 
 ```bash
 npm install
-npm test          # Krypto-Testvektoren + Ende-zu-Ende-Tests gegen simulierte TPAP/KLAP-Geräte
+npm run typecheck # TypeScript-Prüfung
+npm test          # Unit-Tests: Krypto-Testvektoren, Protokolle, Erkennung, Hilfsfunktionen
+npm run test:sim  # baut das Plugin und lässt es gegen eine simulierte Stream-Deck-App und simulierte Tapo-Geräte laufen
+npm run ci        # alles zusammen, wie in der CI
 npm run build     # bündelt nach com.tapo-control.streamdeck.sdPlugin/bin
 npm run watch     # baut bei Änderungen neu und startet das Plugin in Stream Deck neu
 npm run pack      # erzeugt dist/com.tapo-control.streamdeck.streamDeckPlugin
 npx streamdeck link com.tapo-control.streamdeck.sdPlugin   # Entwicklungsversion in Stream Deck einbinden
 ```
 
-`npx tsx test/sim-dashboard.ts` prüft Übersicht, API, URL-Aktion und Token gegen das gebaute Plugin.
-`npx tsx test/sim-streamdeck.ts` startet das gebaute Plugin gegen eine simulierte Stream-Deck-App und ein simuliertes Tapo-Gerät.
+### CI/CD
+
+- **CI** (`.github/workflows/ci.yml`) läuft bei jedem Push auf `main` und jedem Pull Request: Versionsabgleich, Typprüfung, Unit-Tests (Linux, Windows, macOS), Simulationen, `streamdeck validate` und ein fertiges `.streamDeckPlugin` als Download-Artefakt.
+- **Release** (`.github/workflows/release.yml`): Version in `package.json` und `manifest.json` erhöhen (`0.6.0` bzw. `0.6.0.0`), mergen, dann Tag setzen: `git tag v0.6.0 && git push origin v0.6.0`. Die Pipeline prüft alles erneut und veröffentlicht ein GitHub-Release mit der installierbaren Plugin-Datei.
+- Dependabot schlägt monatlich Updates vor (TypeScript 7 ist ausgenommen, es bricht den Build).
 
 ## Danksagung
 

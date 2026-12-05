@@ -12,6 +12,7 @@ import { hexToHueSat, type KeyImage, renderKey } from "../render";
 import { EVENT_LABEL, type EventFilter, eventMatches, sensorWatcher } from "../sensor-watcher";
 import { type Effect, signalLights } from "../signal-light";
 import { type TriggerState, webhooks } from "../webhook";
+import { fillPlaceholders, jsonEscape } from "../util";
 import { type BaseSettings, TapoAction } from "./base";
 
 export type RuleSettings = BaseSettings & {
@@ -35,13 +36,6 @@ export type RuleSettings = BaseSettings & {
 	urlMethod?: "GET" | "POST";
 	urlBody?: string;
 };
-
-/** Fills `{name}`, `{state}`, `{event}`, `{label}`, `{zeit}`, `{datum}`, `{iso}`, `{ip}` into a URL or body. */
-export function fillPlaceholders(template: string, values: Record<string, string>, encode: (v: string) => string): string {
-	return template.replace(/\{(\w+)\}/g, (all, key: string) => (key.toLowerCase() in values ? encode(values[key.toLowerCase()]) : all));
-}
-
-const jsonEscape = (v: string) => JSON.stringify(v).slice(1, -1);
 
 /** Calls the rule's URL (GET or POST with body). Errors are logged, never thrown. */
 export async function callRuleUrl(s: RuleSettings, which: "on" | "off", info: { event: string; label: string }): Promise<number | undefined> {

@@ -1,31 +1,16 @@
-import { timingSafeEqual } from "node:crypto";
 import http from "node:http";
 
 import streamDeck from "@elgato/streamdeck";
 
 import { DASHBOARD_HTML, type RuleInfo, dashboard, lanAddresses } from "./dashboard";
 
-export type TriggerState = "on" | "off" | "toggle" | "pulse";
+import { type TriggerState, isLoopback, isSafeHost, parseState, sameToken } from "./util";
+
+export type { TriggerState };
 export type TriggerEvent = { name: string; state: TriggerState };
 type Listener = (e: TriggerEvent) => number; // returns how many rules reacted
 
 export type ServerOptions = { port: number; lan: boolean; token?: string };
-
-const isLoopback = (address: string | undefined) => !!address && (address === "::1" || address.startsWith("127.") || address.startsWith("::ffff:127."));
-
-function sameToken(given: string | undefined, expected: string | undefined): boolean {
-	if (!given || !expected) return false;
-	const a = Buffer.from(given);
-	const b = Buffer.from(expected);
-	return a.length === b.length && timingSafeEqual(a, b);
-}
-
-function parseState(raw: string | undefined | null): TriggerState {
-	const s = (raw ?? "pulse").toLowerCase();
-	if (s === "1" || s === "true") return "on";
-	if (s === "0" || s === "false") return "off";
-	return (["on", "off", "toggle", "pulse"].includes(s) ? s : "pulse") as TriggerState;
-}
 
 /**
  * Local webhook server and overview page.
@@ -134,9 +119,7 @@ class WebhookServer {
 			// The overview API changes devices: refuse what a foreign web page could send.
 			// Custom header → browsers need a CORS preflight, which this server never allows;
 			// Host check → no DNS rebinding.
-			const host = (req.headers.host ?? "").replace(/:\d+$/, "").replace(/^\[|\]$/g, "");
-			const hostOk = host === "localhost" || /^[\d.]+$/.test(host) || host === "::1";
-			if (!hostOk || req.headers["x-tapo-request"] !== "1") return send(403, { ok: false, error: "Nur über die Übersichtsseite" });
+			if (!isSafeHost(req.headers.host) || req.headers["x-tapo-request"] !== "1") return send(403, { ok: false, error: "Nur über die Übersichtsseite" });
 			let body: Record<string, unknown> = {};
 			if (req.method === "POST") {
 				try {

@@ -9,6 +9,9 @@ const host = await mock.start();
 const wss = new WebSocketServer({ port: 0 });
 const port = (wss.address() as { port: number }).port;
 const log: any[] = [];
+let failures = 0;
+const check = (name: string, ok: boolean, extra = "") => { console.log(`${ok ? "✓" : "✗"} ${name}${extra ? ` — ${extra}` : ""}`); if (!ok) failures++; };
+
 const ctx = "CTX1";
 const UUID = "com.tapo-control.streamdeck";
 const settings = { host, mode: "toggle" };
@@ -52,7 +55,13 @@ setTimeout(async () => {
 		else if (!["registerPlugin"].includes(m.event)) console.log(m.event);
 	}
 	console.log("in_alarm:", mock.state.in_alarm, JSON.stringify(mock.requests.find((r) => r.method === "play_alarm")?.params), "device on:", mock.state.device_on, "requests:", mock.requests.map((r) => r.method).join(","));
+	const test = log.find((m) => m.event === "sendToPropertyInspector" && m.payload?.event === "testResult");
+	check("Verbindungstest erfolgreich", test?.payload?.ok === true, test?.payload?.text);
+	check("Tastendruck schaltet ein", mock.state.device_on === true);
+	check("Klingel-Taste startet Alarm", mock.state.in_alarm === true);
+	check("Tasten zeigen Bilder", log.filter((m) => m.event === "setImage").length >= 3);
+	check("Untergeräte an Property Inspector", log.some((m) => m.event === "sendToPropertyInspector" && m.payload?.event === "getChildren"));
 	await mock.stop();
 	wss.close();
-	process.exit(0);
+	process.exit(failures ? 1 : 0);
 }, 3500);
