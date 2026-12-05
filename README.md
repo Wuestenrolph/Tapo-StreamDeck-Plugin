@@ -1,6 +1,6 @@
-# Tapo Control
+# Tapo Control – Stream Deck Plugin
 
-[![CI](https://github.com/Wuestenrolph/Tapo-StreamDeck-Plugin/actions/workflows/ci.yml/badge.svg)](https://github.com/Wuestenrolph/Tapo-StreamDeck-Plugin/actions/workflows/ci.yml) – Stream Deck Plugin
+[![CI](https://github.com/Wuestenrolph/Tapo-StreamDeck-Plugin/actions/workflows/ci.yml/badge.svg)](https://github.com/Wuestenrolph/Tapo-StreamDeck-Plugin/actions/workflows/ci.yml)
 
 Steuert TP-Link Tapo Geräte **lokal** (ohne Cloud) vom Elgato Stream Deck aus.
 
