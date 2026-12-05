@@ -4,7 +4,7 @@ import { after, before, describe, test } from "node:test";
 import { TapoDevice } from "../src/tapo/device";
 import { MockTapoDevice } from "./mock-device";
 
-const USER = "julian@example.com";
+const USER = "user@example.com";
 const PASS = "geheim123";
 
 for (const protocol of ["TPAP", "KLAP"] as const) {
