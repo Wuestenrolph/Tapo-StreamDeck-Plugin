@@ -49,7 +49,7 @@ jobs:
         run: npm run test:sim
       - run: npm run validate
       - run: npm run pack
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: tapo-control-plugin
           path: dist/*.streamDeckPlugin
