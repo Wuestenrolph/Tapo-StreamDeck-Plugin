@@ -106,7 +106,7 @@ npx streamdeck link com.tapo-control.streamdeck.sdPlugin   # Entwicklungsversion
 ### CI/CD
 
 - **CI** (`.github/workflows/ci.yml`) läuft bei jedem Push auf `main` und jedem Pull Request: Versionsabgleich, Typprüfung, Unit-Tests (Linux, Windows, macOS), Simulationen, `streamdeck validate` und ein fertiges `.streamDeckPlugin` als Download-Artefakt.
-- **Release** (`.github/workflows/release.yml`): Version in `package.json` und `manifest.json` erhöhen (`0.6.0` bzw. `0.6.0.0`), mergen, dann Tag setzen: `git tag v0.6.0 && git push origin v0.6.0`. Die Pipeline prüft alles erneut und veröffentlicht ein GitHub-Release mit der installierbaren Plugin-Datei.
+- **Release** (`.github/workflows/release.yml`): Version in `package.json` und `manifest.json` erhöhen (`0.6.0` bzw. `0.6.0.0`) und mergen. Dann auf GitHub ein Release mit dem Tag `v0.6.0` veröffentlichen (oder `git tag v0.6.0 && git push origin v0.6.0`). Die Pipeline prüft alles erneut und hängt die installierbare Plugin-Datei an das Release.
 - Dependabot schlägt monatlich Updates vor (TypeScript 7 ist ausgenommen, es bricht den Build).
 
 ## Danksagung
